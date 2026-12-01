@@ -404,6 +404,10 @@ td button.link:hover {
   margin-top: 1.25rem;
 }
 
+.wide + .wide {
+  margin-top: 0.75rem;
+}
+
 footer {
   padding: 0.75rem 1rem 2.5rem;
   color: var(--muted);
@@ -411,4 +415,67 @@ footer {
 
 footer p {
   margin: 0 0 0.25rem;
+}
+
+/* The month report from "Skriv ut / lagre som PDF". Hidden on screen; on paper it replaces the page.
+   Large type, so the PDF stays readable on a phone. */
+.report {
+  display: none;
+}
+
+@page {
+  margin: 15mm;
+}
+
+@media print {
+  header,
+  main,
+  footer {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .report {
+    display: block;
+    font-size: 13pt;
+  }
+
+  .report h1 {
+    margin-bottom: 7mm;
+    font-size: 22pt;
+  }
+
+  .report h2 {
+    margin: 9mm 0 2mm;
+    font-size: 15pt;
+  }
+
+  .report section {
+    break-inside: avoid; /* keep each worker's shifts on one page */
+  }
+
+  .report th,
+  .report td {
+    padding: 1.6mm 1mm;
+    border-bottom-color: #bbb;
+  }
+
+  .report thead th {
+    color: #444;
+  }
+
+  .report tfoot th,
+  .report tfoot td {
+    border-top-color: #000;
+  }
+
+  .report p {
+    margin-top: 10mm;
+    color: #444;
+    font-size: 11pt;
+  }
 }

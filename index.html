@@ -73,6 +73,7 @@
           </tfoot>
         </table>
         <button type="button" id="download" class="wide">Last ned som regneark</button>
+        <button type="button" id="print" class="wide secondary">Skriv ut / lagre som PDF</button>
       </div>
 
       <div class="panel" id="boss-details" hidden>
@@ -94,6 +95,9 @@
     <p>Demo: tallene er oppdiktet og lagres bare på denne enheten.</p>
     <button type="button" id="reset" class="link">Nullstill demo</button>
   </footer>
+
+  <!-- Filled in by "Skriv ut / lagre som PDF"; only shows on paper -->
+  <div id="report" class="report"></div>
 
   <script src="app.js"></script>
   <script>init();</script>

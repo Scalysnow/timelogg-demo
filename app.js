@@ -164,6 +164,12 @@ function monthsWithShifts() {
   return [...months].sort().reverse();
 }
 
+// Each worker's shifts in one month, plus all of them together (for "Oversikt", the CSV and the PDF).
+function monthSummary(month) {
+  const perWorker = state.workers.map(worker => ({ worker, shifts: shiftsFor(worker, month) }));
+  return { perWorker, allShifts: perWorker.flatMap(row => row.shifts) };
+}
+
 // One table row for a shift. "Mine timer" adds a Slett button.
 function shiftRow(shift, withDelete) {
   const deleteCell = withDelete
@@ -272,8 +278,7 @@ function renderBoss() {
   select.value = bossMonth;
 
   // One row per worker, and a total row that adds up the same numbers
-  const perWorker = state.workers.map(worker => ({ worker, shifts: shiftsFor(worker, bossMonth) }));
-  const allShifts = perWorker.flatMap(row => row.shifts);
+  const { perWorker, allShifts } = monthSummary(bossMonth);
   document.getElementById('boss-rows').innerHTML = perWorker.map(({ worker, shifts }) => `
     <tr data-worker="${worker}"${worker === bossWorker ? ' class="selected"' : ''}>
       <td><button type="button" class="link" aria-pressed="${worker === bossWorker}">${worker}</button></td>
@@ -308,8 +313,7 @@ function pickWorkerRow(event) {
 // Semicolons, decimal commas and a UTF-8 BOM at the start, so a Norwegian Excel opens it
 // with the right columns and numbers.
 function csvText(month) {
-  const perWorker = state.workers.map(worker => ({ worker, shifts: shiftsFor(worker, month) }));
-  const allShifts = perWorker.flatMap(row => row.shifts);
+  const { perWorker, allShifts } = monthSummary(month);
   const lines = ['Snuto – timer for ' + monthLabel(month), ''];
 
   // Summary: one row per worker and a Sum row, like the table in "Oversikt"
@@ -339,6 +343,37 @@ function downloadCsv() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000); // give the download time to start
+}
+
+// The month as a report for paper or PDF: the summary on top, then each worker's shifts, oldest first.
+function reportHtml(month) {
+  const { perWorker, allShifts } = monthSummary(month);
+  const summaryRows = perWorker.map(({ worker, shifts }) => `
+    <tr><td>${worker}</td><td class="num">${shifts.length}</td><td class="num">${formatHours(totalHundredths(shifts))}</td></tr>`);
+  const workerSections = perWorker.filter(row => row.shifts.length).map(({ worker, shifts }) => `
+    <section>
+      <h2>${worker}</h2>
+      <table>
+        <thead><tr><th>Dato</th><th>Tid</th><th class="num">Timer</th></tr></thead>
+        <tbody>${shifts.slice().reverse().map(shift => shiftRow(shift, false)).join('')}</tbody>
+        <tfoot><tr><th colspan="2">Sum</th><td class="num">${formatHours(totalHundredths(shifts))}</td></tr></tfoot>
+      </table>
+    </section>`);
+  return `
+    <h1>Snuto – timer for ${monthLabel(month)}</h1>
+    <table>
+      <thead><tr><th>Navn</th><th class="num">Vakter</th><th class="num">Timer</th></tr></thead>
+      <tbody>${summaryRows.join('')}</tbody>
+      <tfoot><tr><th>Sum</th><td class="num">${allShifts.length}</td><td class="num">${formatHours(totalHundredths(allShifts))}</td></tr></tfoot>
+    </table>
+    ${workerSections.join('')}
+    <p>Demo: tallene er oppdiktet og lagres bare på denne enheten.</p>`;
+}
+
+// Opens the phone's print screen, where the report can also be saved as a PDF.
+function printReport() {
+  document.getElementById('report').innerHTML = reportHtml(bossMonth);
+  window.print();
 }
 
 
@@ -385,6 +420,7 @@ function init() {
   };
   document.getElementById('boss-rows').onclick = pickWorkerRow;
   document.getElementById('download').onclick = downloadCsv;
+  document.getElementById('print').onclick = printReport;
   document.getElementById('reset').onclick = resetDemo;
   render();
   setInterval(updateClock, 1000);
