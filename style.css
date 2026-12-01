@@ -1,16 +1,36 @@
-/* Snuto timelogg demo. Mobile first: made for a phone about 390 px wide.
-   Light background, dark text, one accent colour for buttons. */
+/* Snuto timelogg demo. Mobile first: made for a phone about 390 px wide, also fine on a laptop.
+   Light background, dark text, one accent colour for buttons. No gradients, no animations. */
 
 :root {
   --accent: #1d5fa8;
-  --text: #1a1a1a;
-  --muted: #555;
-  --line: #d6d6d6;
-  --background: #f6f6f4;
+  --accent-hover: #184f8c;
+  --accent-pressed: #133f70;
+  --accent-tint: #e8f0fa; /* selected rows and light button hover */
+  --text: #17191c;
+  --muted: #59616c;
+  --line: #e1e5ea; /* dividers */
+  --control-line: #8a929e; /* field borders, 3:1 against white */
+  --surface: #fff;
+  --background: #f2f4f7;
+  --error: #b3261e;
+  --radius: 10px;
+  --pad: 1rem;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --pad: 1.25rem;
+  }
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -18,39 +38,109 @@ body {
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--background);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* buttons show their own pressed state */
 }
 
-header,
-main,
-footer {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0 1rem;
+::selection {
+  background: #c9dcf3;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 h1 {
-  margin: 1rem 0 0.5rem;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 
 h2 {
-  margin: 2rem 0 0.5rem;
+  margin-bottom: 0.75rem;
   font-size: 1.25rem;
 }
 
-/* Tabs */
+/* Header: the name and the two tabs. The tabs drop to their own line on very narrow phones. */
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bar,
+main,
+footer {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
 nav {
   display: flex;
-  gap: 0.5rem;
+  flex: 1 1 14rem;
+  max-width: 18rem;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--background);
 }
 
 nav button {
-  flex: 1;
+  flex: 1 1 0;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-nav button[aria-pressed="false"] {
-  background: #fff;
+nav button:hover,
+nav button:active {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+}
+
+nav button[aria-pressed="true"] {
+  background: var(--surface);
   color: var(--accent);
+  box-shadow: 0 1px 3px rgba(23, 25, 28, 0.14);
+}
+
+/* Panels: edge to edge on a phone, rounded cards on wider screens */
+main {
+  padding: 0.75rem 0;
+}
+
+.panel {
+  padding: var(--pad);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.panel + .panel {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 600px) {
+  main {
+    padding: 1.5rem 1rem;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
 }
 
 /* Controls: at least 48 px tall, and 16 px text so phones don't zoom in */
@@ -61,23 +151,41 @@ select {
   font: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 button {
   padding: 0 1rem;
-  border: 2px solid var(--accent);
-  border-radius: 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
   background: var(--accent);
   color: #fff;
+  font-weight: 600;
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
+button:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+button:active {
+  border-color: var(--accent-pressed);
+  background: var(--accent-pressed);
 }
 
 button.secondary {
-  background: #fff;
+  border-color: var(--control-line);
+  background: var(--surface);
   color: var(--accent);
+}
+
+button.secondary:hover,
+button.secondary:active {
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 button.link {
@@ -85,13 +193,26 @@ button.link {
   border: 0;
   background: none;
   color: var(--accent);
+  font-weight: 400;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.link:hover,
+button.link:active {
+  background: none;
+  color: var(--accent-pressed);
 }
 
 label {
   display: block;
-  margin: 1rem 0 0.25rem;
+  margin: 1rem 0 0.375rem;
   font-weight: 600;
+}
+
+.panel > label:first-child,
+form > label:first-child {
+  margin-top: 0;
 }
 
 input,
@@ -99,72 +220,109 @@ select {
   display: block;
   width: 100%;
   padding: 0 0.75rem;
-  border: 1px solid #888;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--text);
 }
 
-/* Worker view */
+input:hover,
+select:hover {
+  border-color: var(--text);
+}
+
+/* Worker view: the time clock. It always shows, so the Start button never moves. */
+.clock {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.elapsed,
+.since {
+  display: block;
+}
+
+.elapsed {
+  color: var(--control-line);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.clock.running .elapsed {
+  color: var(--text);
+}
+
+.since {
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
 .big {
   display: block;
   width: 100%;
-  min-height: 80px;
-  margin-top: 1.5rem;
-  font-size: 1.5rem;
-  font-weight: 600;
+  min-height: 72px;
+  margin-top: 0.75rem;
+  border-radius: 14px;
+  font-size: 1.375rem;
 }
 
-.clock {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-details {
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+/* "Legg til en tidligere vakt": the whole row opens the form; a drawn chevron replaces the marker */
+details.panel {
+  padding: 0;
 }
 
 summary {
-  padding: 0.75rem 0;
+  position: relative;
+  padding: var(--pad);
+  padding-right: 3rem;
   font-weight: 600;
-  color: var(--accent);
+  list-style: none;
   cursor: pointer;
 }
 
-form {
-  padding-bottom: 1rem;
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--pad) + 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+}
+
+details[open] summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+
+details form {
+  padding: 0 var(--pad) var(--pad);
+}
+
+.message {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.message:empty {
+  margin: 0;
+}
+
+.message.error {
+  color: var(--error);
 }
 
 form button {
   width: 100%;
-}
-
-/* Boss view */
-.wide {
-  display: block;
-  width: 100%;
-  margin-top: 1.5rem;
-}
-
-tr[data-worker] {
-  cursor: pointer;
-}
-
-tr.selected {
-  background: #e6eef8;
-}
-
-td button.link {
-  width: 100%;
-  text-align: left;
-}
-
-button.link[aria-pressed="true"] {
-  font-weight: 700;
-  text-decoration: none;
+  margin-top: 1rem;
 }
 
 /* Tables */
@@ -173,11 +331,32 @@ table {
   border-collapse: collapse;
 }
 
+select + table {
+  margin-top: 1rem;
+}
+
 th,
 td {
   padding: 0.5rem 0.25rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--text);
+  border-bottom: 0;
+  font-weight: 700;
 }
 
 .num {
@@ -185,14 +364,51 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
-tfoot th,
-tfoot td {
-  border-bottom: 0;
-  font-weight: 700;
+.empty {
+  color: var(--muted);
+}
+
+td .secondary {
+  padding: 0 0.75rem;
+}
+
+/* Boss view: tap a row to see that worker's shifts */
+tr[data-worker] {
+  cursor: pointer;
+}
+
+tr[data-worker]:hover {
+  background: var(--background);
+}
+
+tr.selected,
+tr.selected:hover {
+  background: var(--accent-tint);
+}
+
+td button.link {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+td button.link:hover {
+  text-decoration: underline;
+}
+
+.wide {
+  display: block;
+  width: 100%;
+  margin-top: 1.25rem;
 }
 
 footer {
-  margin-top: 2rem;
-  padding-bottom: 2rem;
+  padding: 0.75rem 1rem 2.5rem;
   color: var(--muted);
+}
+
+footer p {
+  margin: 0 0 0.25rem;
 }

@@ -196,15 +196,16 @@ function renderWorker() {
   document.getElementById('month-title').textContent = 'Mine vakter i ' + monthName;
   document.getElementById('my-shifts').innerHTML = shifts.length
     ? shifts.map(shift => shiftRow(shift, true)).join('')
-    : `<tr><td colspan="4">Ingen vakter i ${monthName} ennå.</td></tr>`;
+    : `<tr><td colspan="4" class="empty">Ingen vakter i ${monthName} ennå.</td></tr>`;
   document.getElementById('my-total').textContent = formatHours(totalHundredths(shifts));
 }
 
-// Runs every second: shows how long the running shift has been going.
+// Runs every second: shows how long the running shift has been going (0:00:00 when none is).
 function updateClock() {
   const start = state.running[state.me];
-  document.getElementById('clock').textContent =
-    start ? 'Startet ' + formatTime(start) + ' · ' + formatElapsed(Date.now() - new Date(start)) : '';
+  document.getElementById('clock').classList.toggle('running', Boolean(start));
+  document.getElementById('elapsed').textContent = formatElapsed(start ? Date.now() - new Date(start) : 0);
+  document.getElementById('since').textContent = start ? 'Startet ' + formatTime(start) : '';
 }
 
 function startOrStop() {
@@ -227,20 +228,26 @@ function addShiftByHand(event) {
   const message = document.getElementById('form-message');
   const start = new Date(date + 'T' + from); // local time
   const end = new Date(date + 'T' + to);
+  let error = '';
 
   if (!date || !from || !to) {
-    message.textContent = 'Fyll inn dato, start og slutt.';
+    error = 'Fyll inn dato, start og slutt.';
   } else if (new Date(date + 'T00:00') > new Date()) {
-    message.textContent = 'Datoen kan ikke være i fremtiden.';
+    error = 'Datoen kan ikke være i fremtiden.';
   } else if (end <= start) {
-    message.textContent = 'Slutt må være etter start.';
-  } else {
-    state.shifts.push({ worker: state.me, start: start.toISOString(), end: end.toISOString() });
-    save();
-    event.target.reset();
-    message.textContent = 'Vakten er lagret.';
-    render();
+    error = 'Slutt må være etter start.';
   }
+
+  message.classList.toggle('error', error !== ''); // errors show in red
+  if (error) {
+    message.textContent = error;
+    return;
+  }
+  state.shifts.push({ worker: state.me, start: start.toISOString(), end: end.toISOString() });
+  save();
+  event.target.reset();
+  message.textContent = 'Vakten er lagret.';
+  render();
 }
 
 function deleteShift(event) {
@@ -284,7 +291,7 @@ function renderBoss() {
     document.getElementById('details-title').textContent = bossWorker + ', ' + monthLabel(bossMonth);
     document.getElementById('details-rows').innerHTML = shifts.length
       ? shifts.map(shift => shiftRow(shift, false)).join('')
-      : '<tr><td colspan="3">Ingen vakter denne måneden.</td></tr>';
+      : '<tr><td colspan="3" class="empty">Ingen vakter denne måneden.</td></tr>';
     document.getElementById('details-total').textContent = formatHours(totalHundredths(shifts));
   }
 }
@@ -297,12 +304,25 @@ function pickWorkerRow(event) {
   if (bossWorker) document.getElementById('boss-details').scrollIntoView({ block: 'nearest' });
 }
 
-// The spreadsheet for one month, one row per shift. Semicolons, decimal commas and a
-// UTF-8 BOM at the start, so a Norwegian Excel opens it with the right columns and numbers.
+// The spreadsheet for one month: the same summary as "Oversikt" on top, then every shift.
+// Semicolons, decimal commas and a UTF-8 BOM at the start, so a Norwegian Excel opens it
+// with the right columns and numbers.
 function csvText(month) {
-  const lines = ['Navn;Dato;Start;Slutt;Timer'];
-  for (const worker of state.workers) {
-    for (const shift of shiftsFor(worker, month).reverse()) { // oldest first
+  const perWorker = state.workers.map(worker => ({ worker, shifts: shiftsFor(worker, month) }));
+  const allShifts = perWorker.flatMap(row => row.shifts);
+  const lines = ['Snuto – timer for ' + monthLabel(month), ''];
+
+  // Summary: one row per worker and a Sum row, like the table in "Oversikt"
+  lines.push('Navn;Vakter;Timer');
+  for (const { worker, shifts } of perWorker) {
+    lines.push([worker, shifts.length, formatHours(totalHundredths(shifts))].join(';'));
+  }
+  lines.push(['Sum', allShifts.length, formatHours(totalHundredths(allShifts))].join(';'), '');
+
+  // Every shift, grouped by worker, oldest first
+  lines.push('Navn;Dato;Start;Slutt;Timer');
+  for (const { worker, shifts } of perWorker) {
+    for (const shift of shifts.slice().reverse()) {
       lines.push([worker, csvDate(shift.start), formatTime(shift.start), formatTime(shift.end),
         formatHours(hundredths(shift))].join(';'));
     }

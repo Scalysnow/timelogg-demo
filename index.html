@@ -8,23 +8,29 @@
 </head>
 <body>
   <header>
-    <h1>Snuto</h1>
-    <nav>
-      <button type="button" id="tab-worker" aria-pressed="true">Mine timer</button>
-      <button type="button" id="tab-boss" aria-pressed="false">Oversikt</button>
-    </nav>
+    <div class="bar">
+      <h1>Snuto</h1>
+      <nav>
+        <button type="button" id="tab-worker" aria-pressed="true">Mine timer</button>
+        <button type="button" id="tab-boss" aria-pressed="false">Oversikt</button>
+      </nav>
+    </div>
   </header>
 
   <main>
     <!-- Worker view: log your own hours -->
     <section id="worker-view">
-      <label for="worker">Hvem er du?</label>
-      <select id="worker"></select>
+      <div class="panel">
+        <label for="worker">Hvem er du?</label>
+        <select id="worker"></select>
+        <p class="clock" id="clock">
+          <span class="elapsed" id="elapsed">0:00:00</span>
+          <span class="since" id="since"></span>
+        </p>
+        <button type="button" id="start" class="big">Start</button>
+      </div>
 
-      <button type="button" id="start" class="big">Start</button>
-      <p id="clock" class="clock"></p>
-
-      <details>
+      <details class="panel">
         <summary>Legg til en tidligere vakt</summary>
         <form id="manual" novalidate>
           <label for="date">Dato</label>
@@ -33,41 +39,43 @@
           <input type="time" id="from" required>
           <label for="to">Slutt</label>
           <input type="time" id="to" required>
-          <p id="form-message" aria-live="polite"></p>
+          <p class="message" id="form-message" aria-live="polite"></p>
           <button type="submit">Lagre vakt</button>
         </form>
       </details>
 
-      <h2 id="month-title">Mine vakter</h2>
-      <table>
-        <thead>
-          <tr><th>Dato</th><th>Tid</th><th class="num">Timer</th><th></th></tr>
-        </thead>
-        <tbody id="my-shifts"></tbody>
-        <tfoot>
-          <tr><th colspan="2">Sum</th><td class="num" id="my-total"></td><td></td></tr>
-        </tfoot>
-      </table>
+      <div class="panel">
+        <h2 id="month-title">Mine vakter</h2>
+        <table>
+          <thead>
+            <tr><th>Dato</th><th>Tid</th><th class="num">Timer</th><th></th></tr>
+          </thead>
+          <tbody id="my-shifts"></tbody>
+          <tfoot>
+            <tr><th colspan="2">Sum</th><td class="num" id="my-total"></td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
     </section>
 
     <!-- Boss view: everyone's hours for one month -->
     <section id="boss-view" hidden>
-      <label for="month">Måned</label>
-      <select id="month"></select>
+      <div class="panel">
+        <label for="month">Måned</label>
+        <select id="month"></select>
+        <table>
+          <thead>
+            <tr><th>Navn</th><th class="num">Vakter</th><th class="num">Timer</th></tr>
+          </thead>
+          <tbody id="boss-rows"></tbody>
+          <tfoot>
+            <tr><th>Sum</th><td class="num" id="boss-count"></td><td class="num" id="boss-total"></td></tr>
+          </tfoot>
+        </table>
+        <button type="button" id="download" class="wide">Last ned som regneark</button>
+      </div>
 
-      <table>
-        <thead>
-          <tr><th>Navn</th><th class="num">Vakter</th><th class="num">Timer</th></tr>
-        </thead>
-        <tbody id="boss-rows"></tbody>
-        <tfoot>
-          <tr><th>Sum</th><td class="num" id="boss-count"></td><td class="num" id="boss-total"></td></tr>
-        </tfoot>
-      </table>
-
-      <button type="button" id="download" class="wide">Last ned som regneark</button>
-
-      <div id="boss-details" hidden>
+      <div class="panel" id="boss-details" hidden>
         <h2 id="details-title"></h2>
         <table>
           <thead>
