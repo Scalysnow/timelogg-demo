@@ -16,6 +16,10 @@ const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni',
 // }
 let state;
 
+// What "Oversikt" shows right now (not saved)
+let bossMonth = currentMonth(); // '2026-12'
+let bossWorker = null; // the worker whose shifts are listed under the table
+
 
 // ---------- Dates and hours ----------
 
@@ -28,9 +32,19 @@ function localDate(date) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
 }
 
+// '2026-12' for today
+function currentMonth() {
+  return localDate(new Date()).slice(0, 7);
+}
+
 // '2026-12': the month of the day the shift started, so a shift past midnight stays on its start date.
 function monthOf(shift) {
   return localDate(new Date(shift.start)).slice(0, 7);
+}
+
+// '2026-11' -> 'november 2026'
+function monthLabel(month) {
+  return MONTHS[Number(month.slice(5)) - 1] + ' ' + month.slice(0, 4);
 }
 
 // '08:15'
@@ -45,10 +59,20 @@ function formatDay(iso) {
   return WEEKDAYS[date.getDay()] + ' ' + date.getDate() + '.' + (date.getMonth() + 1) + '.';
 }
 
+// '01.12.2026', a date Norwegian Excel understands
+function csvDate(iso) {
+  const date = new Date(iso);
+  return pad(date.getDate()) + '.' + pad(date.getMonth() + 1) + '.' + date.getFullYear();
+}
+
 // Hours in hundredths: 750 means 7,50 hours. Each shift is rounded once and totals add up
 // these rounded numbers, so a total always equals the sum of the rows shown.
 function hundredths(shift) {
   return Math.round((new Date(shift.end) - new Date(shift.start)) / 36000);
+}
+
+function totalHundredths(shifts) {
+  return shifts.reduce((sum, shift) => sum + hundredths(shift), 0);
 }
 
 // 750 -> '7,50'
@@ -124,37 +148,56 @@ function save() {
 }
 
 
+// ---------- Looking up shifts ----------
+
+// One worker's shifts in one month ('2026-12'), newest first.
+function shiftsFor(worker, month) {
+  return state.shifts
+    .filter(shift => shift.worker === worker && monthOf(shift) === month)
+    .sort((a, b) => new Date(b.start) - new Date(a.start));
+}
+
+// Months that have shifts, plus this month, newest first: ['2026-12', '2026-11']
+function monthsWithShifts() {
+  const months = new Set(state.shifts.map(monthOf));
+  months.add(currentMonth());
+  return [...months].sort().reverse();
+}
+
+// One table row for a shift. "Mine timer" adds a Slett button.
+function shiftRow(shift, withDelete) {
+  const deleteCell = withDelete
+    ? `<td><button type="button" class="secondary" data-index="${state.shifts.indexOf(shift)}"
+        aria-label="Slett vakten ${formatDay(shift.start)}">Slett</button></td>`
+    : '';
+  return `
+    <tr>
+      <td>${formatDay(shift.start)}</td>
+      <td>${formatTime(shift.start)}–${formatTime(shift.end)}</td>
+      <td class="num">${formatHours(hundredths(shift))}</td>
+      ${deleteCell}
+    </tr>`;
+}
+
+
 // ---------- "Mine timer" (worker view) ----------
 
 function renderWorker() {
-  const now = new Date();
-  const thisMonth = localDate(now).slice(0, 7);
-  const monthName = MONTHS[now.getMonth()];
+  const monthName = MONTHS[new Date().getMonth()];
+  const shifts = shiftsFor(state.me, currentMonth());
   const select = document.getElementById('worker');
 
   select.innerHTML = state.workers.map(name => '<option>' + name + '</option>').join('');
   select.value = state.me;
   document.getElementById('start').textContent = state.running[state.me] ? 'Stopp' : 'Start';
-  document.getElementById('date').max = localDate(now); // the date picker greys out future days
+  document.getElementById('date').max = localDate(new Date()); // the date picker greys out future days
   updateClock();
 
-  const shifts = state.shifts
-    .filter(shift => shift.worker === state.me && monthOf(shift) === thisMonth)
-    .sort((a, b) => new Date(b.start) - new Date(a.start)); // newest first
-  const rows = shifts.map(shift => `
-    <tr>
-      <td>${formatDay(shift.start)}</td>
-      <td>${formatTime(shift.start)}–${formatTime(shift.end)}</td>
-      <td class="num">${formatHours(hundredths(shift))}</td>
-      <td><button type="button" class="secondary" data-index="${state.shifts.indexOf(shift)}"
-        aria-label="Slett vakten ${formatDay(shift.start)}">Slett</button></td>
-    </tr>`);
-
   document.getElementById('month-title').textContent = 'Mine vakter i ' + monthName;
-  document.getElementById('my-shifts').innerHTML =
-    shifts.length ? rows.join('') : `<tr><td colspan="4">Ingen vakter i ${monthName} ennå.</td></tr>`;
-  document.getElementById('my-total').textContent =
-    formatHours(shifts.reduce((sum, shift) => sum + hundredths(shift), 0));
+  document.getElementById('my-shifts').innerHTML = shifts.length
+    ? shifts.map(shift => shiftRow(shift, true)).join('')
+    : `<tr><td colspan="4">Ingen vakter i ${monthName} ennå.</td></tr>`;
+  document.getElementById('my-total').textContent = formatHours(totalHundredths(shifts));
 }
 
 // Runs every second: shows how long the running shift has been going.
@@ -173,7 +216,7 @@ function startOrStop() {
     state.running[state.me] = new Date().toISOString();
   }
   save();
-  renderWorker();
+  render();
 }
 
 function addShiftByHand(event) {
@@ -196,7 +239,7 @@ function addShiftByHand(event) {
     save();
     event.target.reset();
     message.textContent = 'Vakten er lagret.';
-    renderWorker();
+    render();
   }
 }
 
@@ -208,14 +251,97 @@ function deleteShift(event) {
   if (!confirm('Slette vakten ' + text + '?')) return;
   state.shifts.splice(index, 1);
   save();
+  render();
+}
+
+
+// ---------- "Oversikt" (boss view) ----------
+
+function renderBoss() {
+  const months = monthsWithShifts();
+  if (!months.includes(bossMonth)) bossMonth = currentMonth(); // e.g. its last shift was deleted
+  const select = document.getElementById('month');
+  select.innerHTML = months.map(month => `<option value="${month}">${monthLabel(month)}</option>`).join('');
+  select.value = bossMonth;
+
+  // One row per worker, and a total row that adds up the same numbers
+  const perWorker = state.workers.map(worker => ({ worker, shifts: shiftsFor(worker, bossMonth) }));
+  const allShifts = perWorker.flatMap(row => row.shifts);
+  document.getElementById('boss-rows').innerHTML = perWorker.map(({ worker, shifts }) => `
+    <tr data-worker="${worker}"${worker === bossWorker ? ' class="selected"' : ''}>
+      <td><button type="button" class="link" aria-pressed="${worker === bossWorker}">${worker}</button></td>
+      <td class="num">${shifts.length}</td>
+      <td class="num">${formatHours(totalHundredths(shifts))}</td>
+    </tr>`).join('');
+  document.getElementById('boss-count').textContent = allShifts.length;
+  document.getElementById('boss-total').textContent = formatHours(totalHundredths(allShifts));
+
+  // The shifts of the worker tapped in the table
+  const details = document.getElementById('boss-details');
+  details.hidden = !bossWorker;
+  if (bossWorker) {
+    const shifts = shiftsFor(bossWorker, bossMonth);
+    document.getElementById('details-title').textContent = bossWorker + ', ' + monthLabel(bossMonth);
+    document.getElementById('details-rows').innerHTML = shifts.length
+      ? shifts.map(shift => shiftRow(shift, false)).join('')
+      : '<tr><td colspan="3">Ingen vakter denne måneden.</td></tr>';
+    document.getElementById('details-total').textContent = formatHours(totalHundredths(shifts));
+  }
+}
+
+function pickWorkerRow(event) {
+  const row = event.target.closest('tr');
+  if (!row) return;
+  bossWorker = bossWorker === row.dataset.worker ? null : row.dataset.worker; // tap again to hide
+  renderBoss();
+  if (bossWorker) document.getElementById('boss-details').scrollIntoView({ block: 'nearest' });
+}
+
+// The spreadsheet for one month, one row per shift. Semicolons, decimal commas and a
+// UTF-8 BOM at the start, so a Norwegian Excel opens it with the right columns and numbers.
+function csvText(month) {
+  const lines = ['Navn;Dato;Start;Slutt;Timer'];
+  for (const worker of state.workers) {
+    for (const shift of shiftsFor(worker, month).reverse()) { // oldest first
+      lines.push([worker, csvDate(shift.start), formatTime(shift.start), formatTime(shift.end),
+        formatHours(hundredths(shift))].join(';'));
+    }
+  }
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+
+function downloadCsv() {
+  const url = URL.createObjectURL(new Blob([csvText(bossMonth)], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'timer-' + bossMonth + '.csv';
+  document.body.append(link); // some browsers only download from a link that is on the page
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000); // give the download time to start
+}
+
+
+// ---------- Both views ----------
+
+// Draw both views, so a change shows in both.
+function render() {
   renderWorker();
+  renderBoss();
+}
+
+function showView(view) { // 'worker' or 'boss'
+  for (const name of ['worker', 'boss']) {
+    document.getElementById(name + '-view').hidden = name !== view;
+    document.getElementById('tab-' + name).setAttribute('aria-pressed', name === view);
+  }
 }
 
 function resetDemo() {
   if (!confirm('Nullstille demoen? Alt som er lagt inn forsvinner, og eksempeldataene kommer tilbake.')) return;
   state = seedState();
   save();
-  renderWorker();
+  render();
 }
 
 
@@ -223,6 +349,8 @@ function resetDemo() {
 
 function init() {
   load();
+  document.getElementById('tab-worker').onclick = () => showView('worker');
+  document.getElementById('tab-boss').onclick = () => showView('boss');
   document.getElementById('worker').onchange = event => {
     state.me = event.target.value;
     save();
@@ -231,7 +359,13 @@ function init() {
   document.getElementById('start').onclick = startOrStop;
   document.getElementById('manual').onsubmit = addShiftByHand;
   document.getElementById('my-shifts').onclick = deleteShift;
+  document.getElementById('month').onchange = event => {
+    bossMonth = event.target.value;
+    renderBoss();
+  };
+  document.getElementById('boss-rows').onclick = pickWorkerRow;
+  document.getElementById('download').onclick = downloadCsv;
   document.getElementById('reset').onclick = resetDemo;
-  renderWorker();
+  render();
   setInterval(updateClock, 1000);
 }

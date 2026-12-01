@@ -11,7 +11,7 @@
     <h1>Snuto</h1>
     <nav>
       <button type="button" id="tab-worker" aria-pressed="true">Mine timer</button>
-      <button type="button" id="tab-boss" aria-pressed="false" disabled>Oversikt</button>
+      <button type="button" id="tab-boss" aria-pressed="false">Oversikt</button>
     </nav>
   </header>
 
@@ -29,16 +29,10 @@
         <form id="manual" novalidate>
           <label for="date">Dato</label>
           <input type="date" id="date" required>
-          <div class="pair">
-            <div>
-              <label for="from">Start</label>
-              <input type="time" id="from" required>
-            </div>
-            <div>
-              <label for="to">Slutt</label>
-              <input type="time" id="to" required>
-            </div>
-          </div>
+          <label for="from">Start</label>
+          <input type="time" id="from" required>
+          <label for="to">Slutt</label>
+          <input type="time" id="to" required>
           <p id="form-message" aria-live="polite"></p>
           <button type="submit">Lagre vakt</button>
         </form>
@@ -54,6 +48,37 @@
           <tr><th colspan="2">Sum</th><td class="num" id="my-total"></td><td></td></tr>
         </tfoot>
       </table>
+    </section>
+
+    <!-- Boss view: everyone's hours for one month -->
+    <section id="boss-view" hidden>
+      <label for="month">Måned</label>
+      <select id="month"></select>
+
+      <table>
+        <thead>
+          <tr><th>Navn</th><th class="num">Vakter</th><th class="num">Timer</th></tr>
+        </thead>
+        <tbody id="boss-rows"></tbody>
+        <tfoot>
+          <tr><th>Sum</th><td class="num" id="boss-count"></td><td class="num" id="boss-total"></td></tr>
+        </tfoot>
+      </table>
+
+      <button type="button" id="download" class="wide">Last ned som regneark</button>
+
+      <div id="boss-details" hidden>
+        <h2 id="details-title"></h2>
+        <table>
+          <thead>
+            <tr><th>Dato</th><th>Tid</th><th class="num">Timer</th></tr>
+          </thead>
+          <tbody id="details-rows"></tbody>
+          <tfoot>
+            <tr><th colspan="2">Sum</th><td class="num" id="details-total"></td></tr>
+          </tfoot>
+        </table>
+      </div>
     </section>
   </main>
 

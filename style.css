@@ -138,18 +138,33 @@ form {
   padding-bottom: 1rem;
 }
 
-.pair {
-  display: flex;
-  gap: 1rem;
-}
-
-.pair > div {
-  flex: 1;
-  min-width: 0;
-}
-
 form button {
   width: 100%;
+}
+
+/* Boss view */
+.wide {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+tr[data-worker] {
+  cursor: pointer;
+}
+
+tr.selected {
+  background: #e6eef8;
+}
+
+td button.link {
+  width: 100%;
+  text-align: left;
+}
+
+button.link[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* Tables */
