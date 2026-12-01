@@ -92,7 +92,10 @@ footer {
 h1 img {
   display: block;
   width: auto;
-  height: 26px;
+  max-width: 100%; /* shrinks instead of overflowing on very narrow phones */
+  height: 28px;
+  object-fit: contain;
+  object-position: left center;
 }
 
 nav {
@@ -142,7 +145,8 @@ main {
   margin-top: 0.75rem;
 }
 
-@media (min-width: 600px) {
+/* Logo and tabs share one row once there is room for both (the logo is 286 px wide) */
+@media (min-width: 640px) {
   .bar h1 {
     flex: 0 0 auto;
   }
@@ -150,7 +154,9 @@ main {
   nav {
     flex: 0 1 18rem;
   }
+}
 
+@media (min-width: 600px) {
   main {
     padding: 1.5rem 1rem;
   }
