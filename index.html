@@ -9,7 +9,7 @@
 <body>
   <header>
     <div class="bar">
-      <h1>Snuto</h1>
+      <h1><img src="logo.png" alt="Snuto" width="181" height="26"></h1>
       <nav>
         <button type="button" id="tab-worker" aria-pressed="true">Mine timer</button>
         <button type="button" id="tab-boss" aria-pressed="false">Oversikt</button>
@@ -27,6 +27,7 @@
           <span class="elapsed" id="elapsed">0:00:00</span>
           <span class="since" id="since"></span>
         </p>
+        <p class="hint" id="clock-hint" hidden>Glemt å stoppe? Trykk Stopp, slett vakten og legg den inn på nytt med riktig tid.</p>
         <button type="button" id="start" class="big">Start</button>
       </div>
 
@@ -60,6 +61,11 @@
 
     <!-- Boss view: everyone's hours for one month -->
     <section id="boss-view" hidden>
+      <div class="panel">
+        <h2>På jobb nå</h2>
+        <ul class="at-work" id="at-work"></ul>
+      </div>
+
       <div class="panel">
         <label for="month">Måned</label>
         <select id="month"></select>

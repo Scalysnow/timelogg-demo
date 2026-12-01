@@ -2,16 +2,16 @@
    Light background, dark text, one accent colour for buttons. No gradients, no animations. */
 
 :root {
-  --accent: #1d5fa8;
-  --accent-hover: #184f8c;
-  --accent-pressed: #133f70;
-  --accent-tint: #e8f0fa; /* selected rows and light button hover */
+  --accent: #11525e; /* the teal of the Snuto logo (snuto.no); 8.8:1 against white */
+  --accent-hover: #0d4550;
+  --accent-pressed: #0a3840;
+  --accent-tint: #e4f0f2; /* selected rows and light button hover */
   --text: #17191c;
   --muted: #59616c;
-  --line: #e1e5ea; /* dividers */
+  --line: #dfe6e8; /* dividers */
   --control-line: #8a929e; /* field borders, 3:1 against white */
   --surface: #fff;
-  --background: #f2f4f7;
+  --background: #f1f5f6;
   --error: #b3261e;
   --radius: 10px;
   --pad: 1rem;
@@ -43,7 +43,7 @@ body {
 }
 
 ::selection {
-  background: #c9dcf3;
+  background: #c6e0e4;
 }
 
 h1,
@@ -54,6 +54,7 @@ h2 {
 }
 
 h1 {
+  color: var(--accent); /* the name in the logo's colour */
   font-size: 1.375rem;
 }
 
@@ -62,7 +63,7 @@ h2 {
   font-size: 1.25rem;
 }
 
-/* Header: the name and the two tabs. The tabs drop to their own line on very narrow phones. */
+/* Header: the logo and the two tabs. On a phone the tabs get a full-width line below the logo. */
 header {
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -84,10 +85,19 @@ footer {
   padding: 0.75rem 1rem;
 }
 
+.bar h1 {
+  flex: 1 1 100%;
+}
+
+h1 img {
+  display: block;
+  width: auto;
+  height: 26px;
+}
+
 nav {
   display: flex;
-  flex: 1 1 14rem;
-  max-width: 18rem;
+  flex: 1 1 100%;
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
@@ -133,6 +143,14 @@ main {
 }
 
 @media (min-width: 600px) {
+  .bar h1 {
+    flex: 0 0 auto;
+  }
+
+  nav {
+    flex: 0 1 18rem;
+  }
+
   main {
     padding: 1.5rem 1rem;
   }
@@ -260,6 +278,13 @@ select:hover {
   color: var(--muted);
 }
 
+.hint {
+  margin: 0.5rem 0 0;
+  color: var(--error);
+  font-weight: 600;
+  text-align: center;
+}
+
 .big {
   display: block;
   width: 100%;
@@ -370,6 +395,42 @@ tfoot td {
 
 td .secondary {
   padding: 0 0.75rem;
+}
+
+/* Boss view: who has a shift running right now */
+.at-work {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-work li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.at-work li:first-child {
+  padding-top: 0;
+}
+
+.at-work li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.at-work li:not(.empty)::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.625rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.15em;
+}
+
+.at-work .when {
+  color: var(--muted);
 }
 
 /* Boss view: tap a row to see that worker's shifts */

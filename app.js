@@ -59,6 +59,12 @@ function formatDay(iso) {
   return WEEKDAYS[date.getDay()] + ' ' + date.getDate() + '.' + (date.getMonth() + 1) + '.';
 }
 
+// '08:15' for today, 'man. 30.11. 22:00' for an earlier day
+function sinceText(iso) {
+  const today = localDate(new Date(iso)) === localDate(new Date());
+  return (today ? '' : formatDay(iso) + ' ') + formatTime(iso);
+}
+
 // '01.12.2026', a date Norwegian Excel understands
 function csvDate(iso) {
   const date = new Date(iso);
@@ -209,9 +215,11 @@ function renderWorker() {
 // Runs every second: shows how long the running shift has been going (0:00:00 when none is).
 function updateClock() {
   const start = state.running[state.me];
+  const elapsed = start ? Date.now() - new Date(start) : 0;
   document.getElementById('clock').classList.toggle('running', Boolean(start));
-  document.getElementById('elapsed').textContent = formatElapsed(start ? Date.now() - new Date(start) : 0);
-  document.getElementById('since').textContent = start ? 'Startet ' + formatTime(start) : '';
+  document.getElementById('elapsed').textContent = formatElapsed(elapsed);
+  document.getElementById('since').textContent = start ? 'Startet ' + sinceText(start) : '';
+  document.getElementById('clock-hint').hidden = elapsed < 12 * 3600 * 1000; // over 12 hours: probably forgotten
 }
 
 function startOrStop() {
@@ -271,6 +279,12 @@ function deleteShift(event) {
 // ---------- "Oversikt" (boss view) ----------
 
 function renderBoss() {
+  // Who has a shift running right now
+  const atWork = state.workers.filter(worker => state.running[worker]);
+  document.getElementById('at-work').innerHTML = atWork.length
+    ? atWork.map(worker => `<li>${worker} <span class="when">siden ${sinceText(state.running[worker])}</span></li>`).join('')
+    : '<li class="empty">Ingen er på jobb nå.</li>';
+
   const months = monthsWithShifts();
   if (!months.includes(bossMonth)) bossMonth = currentMonth(); // e.g. its last shift was deleted
   const select = document.getElementById('month');
