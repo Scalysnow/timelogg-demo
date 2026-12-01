@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snuto – timer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Snuto</h1>
+    <nav>
+      <button type="button" id="tab-worker" aria-pressed="true">Mine timer</button>
+      <button type="button" id="tab-boss" aria-pressed="false" disabled>Oversikt</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Worker view: log your own hours -->
+    <section id="worker-view">
+      <label for="worker">Hvem er du?</label>
+      <select id="worker"></select>
+
+      <button type="button" id="start" class="big">Start</button>
+      <p id="clock" class="clock"></p>
+
+      <details>
+        <summary>Legg til en tidligere vakt</summary>
+        <form id="manual" novalidate>
+          <label for="date">Dato</label>
+          <input type="date" id="date" required>
+          <div class="pair">
+            <div>
+              <label for="from">Start</label>
+              <input type="time" id="from" required>
+            </div>
+            <div>
+              <label for="to">Slutt</label>
+              <input type="time" id="to" required>
+            </div>
+          </div>
+          <p id="form-message" aria-live="polite"></p>
+          <button type="submit">Lagre vakt</button>
+        </form>
+      </details>
+
+      <h2 id="month-title">Mine vakter</h2>
+      <table>
+        <thead>
+          <tr><th>Dato</th><th>Tid</th><th class="num">Timer</th><th></th></tr>
+        </thead>
+        <tbody id="my-shifts"></tbody>
+        <tfoot>
+          <tr><th colspan="2">Sum</th><td class="num" id="my-total"></td><td></td></tr>
+        </tfoot>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>Demo: tallene er oppdiktet og lagres bare på denne enheten.</p>
+    <button type="button" id="reset" class="link">Nullstill demo</button>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>init();</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+/* Snuto timelogg demo. Mobile first: made for a phone about 390 px wide.
+   Light background, dark text, one accent colour for buttons. */
+
+:root {
+  --accent: #1d5fa8;
+  --text: #1a1a1a;
+  --muted: #555;
+  --line: #d6d6d6;
+  --background: #f6f6f4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+header,
+main,
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+/* Tabs */
+nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+nav button {
+  flex: 1;
+}
+
+nav button[aria-pressed="false"] {
+  background: #fff;
+  color: var(--accent);
+}
+
+/* Controls: at least 48 px tall, and 16 px text so phones don't zoom in */
+button,
+input,
+select {
+  min-height: 48px;
+  font: inherit;
+}
+
+button {
+  padding: 0 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button.secondary {
+  background: #fff;
+  color: var(--accent);
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+label {
+  display: block;
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  display: block;
+  width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid #888;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+/* Worker view */
+.big {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  margin-top: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.clock {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+details {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+summary {
+  padding: 0.75rem 0;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+form {
+  padding-bottom: 1rem;
+}
+
+.pair {
+  display: flex;
+  gap: 1rem;
+}
+
+.pair > div {
+  flex: 1;
+  min-width: 0;
+}
+
+form button {
+  width: 100%;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+footer {
+  margin-top: 2rem;
+  padding-bottom: 2rem;
+  color: var(--muted);
+}
