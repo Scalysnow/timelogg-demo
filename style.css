@@ -1,27 +1,52 @@
 /* Snuto timelogg demo. Mobile first: made for a phone about 390 px wide, also fine on a laptop.
-   Light background, dark text, one accent colour for buttons. No gradients, no animations. */
+   Dressed like the Snuto webshop concept: its teals, Montserrat for headings and the clock, pill buttons,
+   round cards, and a small spring when a button is pressed. All motion stops when the device asks for reduced motion. */
+
+/* Montserrat (SIL Open Font License), the typeface of the Snuto logo: the same file the webshop uses */
+@font-face {
+  font-family: "Montserrat";
+  src: url("montserrat-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
 
 :root {
   --accent: #11525e; /* the teal of the Snuto logo (snuto.no); 8.8:1 against white */
   --accent-hover: #0d4550;
   --accent-pressed: #0a3840;
   --accent-tint: #e4f0f2; /* selected rows and light button hover */
-  --text: #17191c;
-  --muted: #59616c;
-  --line: #dfe6e8; /* dividers */
-  --control-line: #8a929e; /* field borders, 3:1 against white */
+  --deep: #0b3a42; /* the webshop's dark teal: the header and "På jobb nå" */
+  --deep-pressed: #062a30;
+  --on-deep: rgb(255 255 255 / 0.74); /* quiet text on the dark teal */
+  --on-deep-line: rgb(255 255 255 / 0.14);
+  --text: #1d1d1f;
+  --muted: #6e6e73; /* 5.0:1 against white, 4.6:1 against the background */
+  --line: #e8e8ed; /* dividers */
+  --control-line: #86868b; /* field borders, 3.6:1 against white */
   --surface: #fff;
-  --background: #f1f5f6;
+  --background: #f5f5f7;
   --error: #b3261e;
-  --radius: 10px;
+  --radius: 12px; /* fields */
+  --card: 20px;
   --pad: 1rem;
+  --font-display: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.3, 0.64, 1); /* a small overshoot, then settled (the true spring is below) */
   accent-color: var(--accent);
   caret-color: var(--accent);
+}
+
+/* The webshop's damped spring (damping 0.7): it overshoots by 4.6% and has settled by the end */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.044, 0.151, 0.29, 0.436, 0.577, 0.701, 0.805, 0.887, 0.949, 0.993, 1.021, 1.037, 1.045, 1.046, 1.043, 1.037, 1.031, 1.024, 1.018, 1.012, 1.008, 1.004, 1.002, 1, 0.999, 0.998, 0.998, 1);
+  }
 }
 
 @media (min-width: 600px) {
   :root {
     --pad: 1.25rem;
+    --card: 24px;
   }
 }
 
@@ -43,9 +68,10 @@ body {
 }
 
 ::selection {
-  background: #c6e0e4;
+  background: #dcebee;
 }
 
+/* h1 and h2 also style the printed report, so the screen look lives on "main h2" further down */
 h1,
 h2 {
   margin: 0;
@@ -63,10 +89,23 @@ h2 {
   font-size: 1.25rem;
 }
 
-/* Header: the logo and the two tabs. On a phone the tabs get a full-width line below the logo. */
+main h2 {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Header: the dark teal of the webshop's front page, the logo in white and the two tabs.
+   On a phone the tabs get a full-width line below the logo. */
 header {
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  color: #fff;
+  background:
+    radial-gradient(90% 160% at 85% 0%, rgb(26 110 125 / 0.55), transparent 62%),
+    radial-gradient(70% 140% at 0% 100%, rgb(4 30 35 / 0.7), transparent 70%),
+    var(--deep);
 }
 
 .bar,
@@ -81,8 +120,8 @@ footer {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.875rem;
+  padding: 1rem;
 }
 
 .bar h1 {
@@ -96,6 +135,7 @@ h1 img {
   height: 28px;
   object-fit: contain;
   object-position: left center;
+  filter: brightness(0) invert(1); /* the teal wordmark in white, as on the webshop's front page */
 }
 
 nav {
@@ -103,8 +143,9 @@ nav {
   flex: 1 1 100%;
   gap: 4px;
   padding: 4px;
-  border-radius: 12px;
-  background: var(--background);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 
 nav button {
@@ -112,37 +153,26 @@ nav button {
   padding: 0 0.75rem;
   border-color: transparent;
   background: transparent;
-  color: var(--muted);
+  color: var(--on-deep);
   white-space: nowrap;
 }
 
 nav button:hover,
 nav button:active {
   border-color: transparent;
-  background: transparent;
-  color: var(--text);
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
 }
 
 nav button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 1px 3px rgba(23, 25, 28, 0.14);
+  border-color: #fff;
+  background: #fff;
+  color: var(--deep);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
 }
 
-/* Panels: edge to edge on a phone, rounded cards on wider screens */
-main {
-  padding: 0.75rem 0;
-}
-
-.panel {
-  padding: var(--pad);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.panel + .panel {
-  margin-top: 0.75rem;
+header :focus-visible {
+  outline-color: #fff; /* the teal ring would vanish on the dark teal */
 }
 
 /* Logo and tabs share one row once there is room for both (the logo is 286 px wide) */
@@ -156,14 +186,29 @@ main {
   }
 }
 
+/* Panels: round white cards on the light grey, as on the webshop */
+main {
+  padding: 0.75rem 0.75rem 0;
+}
+
+.panel {
+  padding: var(--pad);
+  border-radius: var(--card);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
+}
+
+.panel + .panel {
+  margin-top: 0.75rem;
+}
+
 @media (min-width: 600px) {
   main {
-    padding: 1.5rem 1rem;
+    padding: 1.5rem 1rem 0;
   }
 
-  .panel {
-    border: 1px solid var(--line);
-    border-radius: 14px;
+  .panel + .panel {
+    margin-top: 1rem;
   }
 }
 
@@ -181,13 +226,14 @@ select {
 }
 
 button {
-  padding: 0 1rem;
+  padding: 0 1.25rem;
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 button:hover {
@@ -243,11 +289,12 @@ input,
 select {
   display: block;
   width: 100%;
-  padding: 0 0.75rem;
+  padding: 0 0.875rem;
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+  transition: border-color 0.2s;
 }
 
 input:hover,
@@ -255,9 +302,22 @@ select:hover {
   border-color: var(--text);
 }
 
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 0; /* hugs the field: it reads as a thicker teal edge */
+}
+
+/* The webshop's select: a drawn chevron instead of each phone's own */
+select {
+  padding-right: 2.75rem;
+  appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 20px;
+}
+
 /* Worker view: the time clock. It always shows, so the Start button never moves. */
 .clock {
-  margin: 1.25rem 0 0;
+  margin: 1.5rem 0 0;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -269,10 +329,12 @@ select:hover {
 
 .elapsed {
   color: var(--control-line);
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  transition: color 0.3s;
 }
 
 .clock.running .elapsed {
@@ -281,23 +343,72 @@ select:hover {
 
 .since {
   min-height: 1.5em;
+  margin-top: 0.25rem;
   color: var(--muted);
 }
 
+/* While a shift runs, a still teal dot marks "Startet ..." (the ticking clock above is the live part) */
+.clock.running .since::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.1em;
+}
+
 .hint {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: #fbeceb;
   color: var(--error);
   font-weight: 600;
   text-align: center;
 }
 
 .big {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
   width: 100%;
   min-height: 72px;
-  margin-top: 0.75rem;
-  border-radius: 14px;
-  font-size: 1.375rem;
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 28px rgb(17 82 94 / 0.3);
+}
+
+/* A play mark on Start; while a shift runs (the clock above says so) a stop square on a darker teal */
+.big::before {
+  content: "";
+  width: 0.7em;
+  height: 0.8em;
+  background: currentColor;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+.clock.running ~ .big {
+  border-color: var(--deep);
+  background: var(--deep);
+  box-shadow: 0 10px 28px rgb(6 42 48 / 0.35);
+}
+
+.clock.running ~ .big:hover,
+.clock.running ~ .big:active {
+  border-color: var(--deep-pressed);
+  background: var(--deep-pressed);
+}
+
+.clock.running ~ .big::before {
+  width: 0.6em;
+  height: 0.6em;
+  clip-path: inset(0 round 0.1em);
 }
 
 /* "Legg til en tidligere vakt": the whole row opens the form; a drawn chevron replaces the marker */
@@ -309,7 +420,11 @@ summary {
   position: relative;
   padding: var(--pad);
   padding-right: 3rem;
-  font-weight: 600;
+  border-radius: var(--card);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   list-style: none;
   cursor: pointer;
 }
@@ -325,9 +440,10 @@ summary::after {
   right: calc(var(--pad) + 0.25rem);
   width: 0.5rem;
   height: 0.5rem;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
   transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s var(--ease);
 }
 
 details[open] summary::after {
@@ -356,7 +472,7 @@ form button {
   margin-top: 1rem;
 }
 
-/* Tables */
+/* Tables. These rules also style the printed report; the screen-only touches say "main". */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -390,6 +506,13 @@ tfoot td {
   font-weight: 700;
 }
 
+main tfoot th,
+main tfoot td {
+  padding-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -400,7 +523,7 @@ tfoot td {
 }
 
 td .secondary {
-  padding: 0 0.75rem;
+  padding: 0 1rem;
 }
 
 /* Boss view: who has a shift running right now */
@@ -411,7 +534,7 @@ td .secondary {
 }
 
 .at-work li {
-  padding: 0.5rem 0;
+  padding: 0.625rem 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -437,6 +560,53 @@ td .secondary {
 
 .at-work .when {
   color: var(--muted);
+}
+
+/* "På jobb nå" dressed like the webshop's "Neste avgang" board: dark teal, white names, a small capitals label.
+   Browsers without :has() keep the plain white card above. */
+@supports selector(:has(a)) {
+  .panel:has(> .at-work) {
+    color: #fff;
+    background:
+      radial-gradient(90% 130% at 100% 0%, rgb(26 110 125 / 0.55), transparent 62%),
+      var(--deep);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(6 42 48 / 0.22);
+  }
+
+  .panel:has(> .at-work) h2 {
+    margin-bottom: 0.75rem;
+    color: var(--on-deep);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .at-work li {
+    border-bottom-color: var(--on-deep-line);
+  }
+
+  .at-work li:not(.empty) {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .at-work li:not(.empty)::before {
+    background: #8fd3dd; /* the webshop's pale teal for things on the dark */
+  }
+
+  .at-work .when,
+  .at-work .empty {
+    color: var(--on-deep);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
 }
 
 /* Boss view: tap a row to see that worker's shifts */
@@ -476,12 +646,68 @@ td button.link:hover {
 }
 
 footer {
-  padding: 0.75rem 1rem 2.5rem;
+  padding: 1rem 1rem 2.5rem;
   color: var(--muted);
 }
 
 footer p {
   margin: 0 0 0.25rem;
+}
+
+/* Motion, borrowed from the webshop. None of it runs when the device asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A press goes down fast and springs back */
+  button:not(.link) {
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.55s var(--spring);
+  }
+
+  button:not(.link):active {
+    transform: scale(0.96);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.1s var(--ease);
+  }
+
+  button.big:active {
+    transform: scale(0.97); /* the big button is wide: a smaller dip looks the same */
+  }
+
+  /* A tab, or a worker's shifts, settles into place (visible from the first frame; only the position eases) */
+  main > section:not([hidden]),
+  #boss-details:not([hidden]) {
+    animation: settle 0.5s var(--ease) both;
+  }
+
+  @keyframes settle {
+    from {
+      transform: translateY(10px);
+    }
+  }
+
+  /* "Legg til en tidligere vakt" opens and closes smoothly where the browser can animate to auto height;
+     elsewhere it just appears. The clip margin keeps focus rings whole. */
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    display: flow-root;
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* The month report from "Skriv ut / lagre som PDF". Hidden on screen; on paper it replaces the page.
